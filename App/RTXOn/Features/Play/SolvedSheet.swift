@@ -8,6 +8,8 @@ struct SolvedSheet: View {
     let trace: TraceResult
     let onContinue: () -> Void
 
+    @State private var cardImage: Data?
+
     private var card: String { ShareCard.text(level: level, placements: placements, trace: trace) }
     private var underPar: Bool { placements.count < level.par }
     private var nextLevel: Level? { level.chapter == .daily ? nil : LevelPack.next(after: level) }
@@ -47,13 +49,15 @@ struct SolvedSheet: View {
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.stroke, lineWidth: 1))
 
             HStack(spacing: 10) {
-                ShareLink(item: card) {
-                    Label("Share", systemImage: "square.and.arrow.up")
-                        .font(.system(size: 15, weight: .semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 13)
-                        .foregroundStyle(Theme.textPrimary)
-                        .card(raised: true)
+                if let cardImage {
+                    ShareLink(
+                        item: SolveShareItem(png: cardImage, text: card, title: "RTX ON \(level.displayName)"),
+                        preview: SharePreview(level.displayName, image: Image(uiImage: UIImage(data: cardImage) ?? UIImage()))
+                    ) {
+                        shareLabel
+                    }
+                } else {
+                    ShareLink(item: card) { shareLabel }
                 }
                 Button(action: onContinue) {
                     Text(nextLevel.map { "Next: \($0.displayName)" } ?? (level.chapter == .daily ? "Done" : "Back to chapters"))
@@ -68,6 +72,18 @@ struct SolvedSheet: View {
         }
         .padding(22)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .onAppear {
+            cardImage = ShareCardRenderer.png(level: level, placements: placements, trace: trace)
+        }
+    }
+
+    private var shareLabel: some View {
+        Label("Share", systemImage: "square.and.arrow.up")
+            .font(.system(size: 15, weight: .semibold))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 13)
+            .foregroundStyle(Theme.textPrimary)
+            .card(raised: true)
     }
 }
 
