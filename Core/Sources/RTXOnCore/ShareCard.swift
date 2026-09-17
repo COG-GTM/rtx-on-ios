@@ -31,13 +31,19 @@ public enum ShareCard {
             case .mirror, .splitter, .filter: break
             }
         }
-        if trace.pathCells.contains(p) {
-            let colors = trace.segments.filter { seg in
-                cells(of: seg).contains(p)
-            }.reduce(BeamColor()) { $0.union($1.color) }
+        if let colors = beamColor(at: p, trace: trace) {
             return square(for: colors)
         }
         return "⬛"
+    }
+
+    /// Combined colour of every beam passing through `p`, or nil if no beam does.
+    /// Safe to expose: it reveals the light, never the optics that bent it.
+    public static func beamColor(at p: GridPoint, trace: TraceResult) -> BeamColor? {
+        guard trace.pathCells.contains(p) else { return nil }
+        return trace.segments.filter { seg in
+            cells(of: seg).contains(p)
+        }.reduce(BeamColor()) { $0.union($1.color) }
     }
 
     static func cells(of seg: BeamSegment) -> [GridPoint] {
@@ -55,7 +61,7 @@ public enum ShareCard {
         case .blue: return "🟦"
         case .yellow: return "🟨"
         case .magenta: return "🟪"
-        case .cyan: return "🟦"
+        case .cyan: return "💠"
         case .white: return "⬜"
         default: return "🟩"
         }

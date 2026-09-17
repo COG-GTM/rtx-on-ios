@@ -100,4 +100,20 @@ final class DailyAndProgressTests: XCTestCase {
         XCTAssertFalse(card.contains("\\"))
         XCTAssertEqual(card.split(separator: "\n").count, 2 + level.height)
     }
+
+    func testShareCardSquaresAreDistinctPerColor() {
+        let squares = BeamColor.all.map { ShareCard.square(for: $0) }
+        XCTAssertEqual(Set(squares).count, squares.count)
+    }
+
+    func testShareCardBeamColorFollowsPathCells() throws {
+        let level = LevelPack.level(id: "fermi-1")!
+        let trace = Tracer.trace(level: level, placements: level.solution)
+        for y in 0..<level.height {
+            for x in 0..<level.width {
+                let p = GridPoint(x, y)
+                XCTAssertEqual(ShareCard.beamColor(at: p, trace: trace) != nil, trace.pathCells.contains(p))
+            }
+        }
+    }
 }
