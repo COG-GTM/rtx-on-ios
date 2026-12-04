@@ -40,6 +40,16 @@ scripts/verify-ios.sh             build, test, install, launch (RECORD=1 records
 
 ## Build
 
+Requirements:
+
+- `Core/`: a Swift toolchain for tools version 5.9+ (Xcode on macOS 14+, or swift.org on Linux; CI uses Swift 6.1).
+- iOS app: macOS with Xcode 16+ and an iOS 17+ Simulator runtime with at least one iPhone (the app targets iOS 17), plus `xcodegen`: `scripts/bootstrap-macos.sh` uses an installed one, or installs it with [Homebrew](https://brew.sh) or Mint.
+- Xcode 26+: download the Metal Toolchain once, or the app build fails at `RTXShaders.metal` with "cannot execute tool 'metal' due to missing Metal Toolchain":
+
+  ```sh
+  xcodebuild -downloadComponent MetalToolchain
+  ```
+
 ```sh
 cd Core && swift test                 # Linux or macOS
 scripts/bootstrap-macos.sh            # macOS: generate App/RTXOn.xcodeproj
