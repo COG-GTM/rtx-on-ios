@@ -61,4 +61,8 @@ Levels are ASCII in `LevelPack.swift`:
 / \ mirror   S Z splitter (/ \)   F filter
 ```
 
-Emitters and filters default to green; pass `colors: [GridPoint: BeamColor]` to override them per cell. Give the level an inventory, a reference solution, and a hint; `LevelTests` will fail if the reference solution doesn't solve it or if the empty board already does.
+Emitters and filters default to green; pass `colors: [GridPoint: BeamColor]` to override them per cell. Give the level a reference solution and a hint; there is no separate inventory to write, because the tray is built from the pieces in the solution.
+
+The campaign holds exactly three levels per chapter (30 in total), and `LevelTests` checks that count, so a new level replaces an existing `Spec` in its chapter: keep that `Spec`'s `chapter` and `index` and change the title, board, solution and hint, and its `colors` (or remove them), since old overrides would tint pieces on the new board. A fourth `Spec` in a chapter fails `testCampaignHasThreeLevelsPerChapter`. Leave `fermi-1` as it is: `DailyAndProgressTests` checks its title and `App/RTXOnTests/PuzzleViewModelTests` checks its board and solution. Saved progress is keyed by the level id (`<chapter>-<index>`), so a player who solved the old level keeps the new one marked solved.
+
+Then run `cd Core && swift test`. `LevelTests` fails if the reference solution doesn't solve the level or if the empty board already does. A board or solution the parser rejects (rows of different widths, an unknown glyph, a solution piece on a fixed cell) stops the test run with `Invalid built-in level`.
